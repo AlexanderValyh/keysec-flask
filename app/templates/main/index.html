@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - KeySec{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-4">Добро пожаловать в KeySec</h1>
+    <p class="lead">Защищенная информационная система для изготовления ключей и вскрытия замков.</p>
+    <hr class="my-4">
+    <p>Система обеспечивает шифрование персональных данных, безопасное хранение документов и аудит действий.</p>
+    <a class="btn btn-primary btn-lg" href="/register" role="button">Создать заявку</a>
+    <a class="btn btn-outline-secondary btn-lg" href="/services" role="button">Каталог услуг</a>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <h5 class="card-title">🔒 Шифрование данных</h5>
+                <p class="card-text">Адреса и документы шифруются алгоритмом Fernet перед сохранением в БД.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <h5 class="card-title">🛡️ Защита от атак</h5>
+                <p class="card-text">Реализована защита от SQL-инъекций (ORM), CSRF и XSS.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <h5 class="card-title">📊 Аудит и аналитика</h5>
+                <p class="card-text">Ведется журнал безопасности и интеграция с Yandex DataLens.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
