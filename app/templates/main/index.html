@@ -7,9 +7,16 @@
     <h1 class="display-4">Добро пожаловать в KeySec</h1>
     <p class="lead">Защищенная информационная система для изготовления ключей и вскрытия замков.</p>
     <hr class="my-4">
-    <p>Система обеспечивает шифрование персональных данных, безопасное хранение документов и аудит действий.</p>
-    <a class="btn btn-primary btn-lg" href="/register" role="button">Создать заявку</a>
-    <a class="btn btn-outline-secondary btn-lg" href="/services" role="button">Каталог услуг</a>
+    
+    {% if current_user.is_authenticated %}
+        <p>Здравствуйте, <strong>{{ current_user.full_name }}</strong>! Готовы оформить вызов мастера?</p>
+        <a class="btn btn-success btn-lg" href="{{ url_for('main.create_request') }}" role="button">🔐 Создать защищенную заявку</a>
+        <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('main.services') }}" role="button">Каталог услуг</a>
+    {% else %}
+        <p>Система обеспечивает шифрование персональных данных, безопасное хранение документов и аудит действий.</p>
+        <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register') }}" role="button">Зарегистрироваться</a>
+        <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('auth.login') }}" role="button">Войти в систему</a>
+    {% endif %}
 </div>
 
 <div class="row mt-4">
