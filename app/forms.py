@@ -14,12 +14,7 @@ class RegisterForm(FlaskForm):
     ])
     phone = StringField('Телефон', validators=[
         DataRequired(message='Телефон обязателен'),
-        # 🔧 РАСШИРЕННЫЙ лимит: до 25 символов, чтобы принимать
-        # форматы: +79001234567, +7 (900) 123-45-67, 8-900-123-45-67
-        Regexp(
-            r'^\+?[0-9\s\-()]{10,25}$',
-            message='Некорректный формат телефона (пример: +79001234567)'
-        )
+        Regexp(r'^\+?[0-9\s\-()]{10,25}$', message='Некорректный формат телефона (пример: +79001234567)')
     ])
     password = PasswordField('Пароль', validators=[
         DataRequired(message='Пароль обязателен'),
@@ -44,7 +39,7 @@ class RequestForm(FlaskForm):
         DataRequired(message='Адрес обязателен'),
         Length(min=10, max=500, message='Адрес от 10 до 500 символов')
     ])
-    document_proof = TextAreaField('Данные документа о собственности', validators=[
+    document_proof = TextAreaField('Подтверждение права собственности', validators=[
         Length(max=500, message='Максимум 500 символов')
     ])
-    submit = SubmitField('Создать защищенную заявку')
+    submit = SubmitField('Отправить защищенную заявку')

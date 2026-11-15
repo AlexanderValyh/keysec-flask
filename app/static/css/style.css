@@ -1,0 +1,139 @@
+/* ============================================================
+   KeySec — кастомная палитра (Этап 2.3 методички)
+   #6F5F5E  графит  |  #FEC397  персик
+   #D28A7C  терракот|  #6D8C8E  тил
+   ============================================================ */
+
+:root {
+    /* Переопределяем Bootstrap-переменные — перекрашивает ВСЕ стандартные классы */
+    --bs-primary: #D28A7C;
+    --bs-primary-rgb: 210, 138, 124;
+    --bs-secondary: #6D8C8E;
+    --bs-secondary-rgb: 109, 140, 142;
+    --bs-dark: #6F5F5E;
+    --bs-dark-rgb: 111, 95, 94;
+    --bs-light: #FEC397;
+    --bs-light-rgb: 254, 195, 151;
+
+    /* Семантику статусов (success/info/warning/danger) оставляем — это UX-конвенция */
+
+    --color-graphite: #6F5F5E;
+    --color-peach:    #FEC397;
+    --color-terra:    #D28A7C;
+    --color-teal:     #6D8C8E;
+}
+
+/* ---------- Ссылки ---------- */
+a { color: var(--color-terra); text-decoration: none; transition: color .2s; }
+a:hover { color: var(--color-graphite); }
+
+/* ---------- Кнопки Bootstrap (btn-primary / btn-secondary / btn-dark) ---------- */
+.btn-primary {
+    --bs-btn-bg: var(--color-terra);
+    --bs-btn-border-color: var(--color-terra);
+    --bs-btn-hover-bg: var(--color-graphite);
+    --bs-btn-hover-border-color: var(--color-graphite);
+    --bs-btn-active-bg: var(--color-graphite);
+    --bs-btn-color: #fff;
+    --bs-btn-hover-color: #fff;
+}
+.btn-secondary {
+    --bs-btn-bg: var(--color-teal);
+    --bs-btn-border-color: var(--color-teal);
+    --bs-btn-hover-bg: var(--color-graphite);
+    --bs-btn-hover-border-color: var(--color-graphite);
+    --bs-btn-color: #fff;
+    --bs-btn-hover-color: #fff;
+}
+
+/* ---------- Кастомная CTA-кнопка (персик на графите) ---------- */
+.btn-cta {
+    background: var(--color-peach);
+    color: var(--color-graphite);
+    border: 2px solid var(--color-peach);
+    font-weight: 700;
+    transition: all .25s;
+}
+.btn-cta:hover {
+    background: var(--color-terra);
+    border-color: var(--color-terra);
+    color: #fff;
+}
+.btn-outline-cta {
+    border: 2px solid var(--color-peach);
+    color: var(--color-peach);
+    background: transparent;
+}
+.btn-outline-cta:hover { background: var(--color-peach); color: var(--color-graphite); }
+
+/* ---------- Навбар ---------- */
+.navbar-custom {
+    background: var(--color-graphite) !important;
+    box-shadow: 0 2px 12px rgba(111,95,94,.35);
+}
+.navbar-custom .navbar-brand,
+.navbar-custom .nav-link { color: var(--color-peach); }
+.navbar-custom .nav-link:hover { color: #fff; }
+.navbar-custom .nav-link.text-accent { color: var(--color-terra); }
+
+/* ---------- Hero-баннер ---------- */
+.hero-section {
+    background:
+        linear-gradient(135deg, rgba(111,95,94,.85) 0%, rgba(109,140,142,.8) 100%),
+        url('https://images.unsplash.com/photo-1558002038-1091a1661116?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+    color: #fff;
+    border-radius: 0 0 1.5rem 1.5rem;
+    padding: 4rem 1rem;
+}
+.hero-section h1 { color: var(--color-peach); text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+
+/* ---------- Карточки услуг ---------- */
+.card-service {
+    border: 1px solid rgba(109,140,142,.3);
+    border-top: 4px solid var(--color-teal);
+    transition: transform .2s, box-shadow .2s;
+}
+.card-service:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(111,95,94,.18);
+    border-top-color: var(--color-terra);
+}
+.card-service h3 { color: var(--color-terra); }
+
+/* ---------- Футер ---------- */
+.footer-custom {
+    background: var(--color-graphite);
+    color: var(--color-peach);
+    padding: 1rem 0;
+    margin-top: auto;
+}
+
+/* ---------- Alert-блоки (форма заявки) ---------- */
+.alert-info {
+    background: rgba(109,140,142,.12);
+    border: 1px solid var(--color-teal);
+    color: var(--color-graphite);
+}
+.alert-success {
+    background: rgba(109,140,142,.18);
+    border: 1px solid var(--color-teal);
+    color: var(--color-graphite);
+}
+
+/* ---------- Админка: таблица и бейджи ---------- */
+.table-dark { background: var(--color-graphite) !important; color: #fff; }
+.badge-cta { background: var(--color-peach); color: var(--color-graphite); }
+.badge-teal { background: var(--color-teal); color: #fff; }
+
+/* ---------- Формы (фокус в терракот) ---------- */
+.form-control:focus, .form-select:focus {
+    border-color: var(--color-terra);
+    box-shadow: 0 0 0 .25rem rgba(210,138,124,.25);
+}
+
+/* ---------- Заголовки секций ---------- */
+.section-title { color: var(--color-graphite); position: relative; }
+.section-title::after {
+    content: ""; display: block; width: 60px; height: 3px;
+    background: var(--color-terra); margin: .5rem auto 0;
+}

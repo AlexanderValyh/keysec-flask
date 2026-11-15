@@ -1,46 +1,84 @@
 {% extends "base.html" %}
 
-{% block title %}Главная - KeySec{% endblock %}
+{% block title %}Срочное вскрытие замков и изготовление ключей в Курске | KeySec{% endblock %}
 
 {% block content %}
-<div class="text-center py-5">
-    <h1 class="display-4">Добро пожаловать в KeySec</h1>
-    <p class="lead">Защищенная информационная система для изготовления ключей и вскрытия замков.</p>
-    <hr class="my-4">
-    
-    {% if current_user.is_authenticated %}
-        <p>Здравствуйте, <strong>{{ current_user.full_name }}</strong>! Готовы оформить вызов мастера?</p>
-        <a class="btn btn-success btn-lg" href="{{ url_for('main.create_request') }}" role="button">🔐 Создать защищенную заявку</a>
-        <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('main.services') }}" role="button">Каталог услуг</a>
-    {% else %}
-        <p>Система обеспечивает шифрование персональных данных, безопасное хранение документов и аудит действий.</p>
-        <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register') }}" role="button">Зарегистрироваться</a>
-        <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('auth.login') }}" role="button">Войти в систему</a>
-    {% endif %}
+<!-- Hero -->
+<div class="hero-section text-center mb-5">
+    <div class="container">
+        <h1 class="display-4 fw-bold">Срочное вскрытие замков в Курске</h1>
+        <p class="lead mb-4">Приезд мастера за 20 минут · 24/7 · Гарантия сохранности имущества</p>
+
+        {% if current_user.is_authenticated %}
+            <p class="mb-3">Здравствуйте, <strong>{{ current_user.full_name }}</strong>!</p>
+            <a class="btn btn-cta btn-lg" href="{{ url_for('main.create_request') }}" role="button">🔓 Вызвать мастера</a>
+            <a class="btn btn-outline-cta btn-lg ms-2" href="{{ url_for('main.services') }}" role="button">Цены на услуги</a>
+        {% else %}
+            <a class="btn btn-cta btn-lg" href="{{ url_for('auth.register') }}" role="button">📝 Оставить заявку онлайн</a>
+            <a class="btn btn-outline-cta btn-lg ms-2" href="{{ url_for('auth.login') }}" role="button">Войти в кабинет</a>
+        {% endif %}
+    </div>
 </div>
 
-<div class="row mt-4">
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body text-center">
-                <h5 class="card-title">🔒 Шифрование данных</h5>
-                <p class="card-text">Адреса и документы шифруются алгоритмом Fernet перед сохранением в БД.</p>
+<!-- Преимущества -->
+<div class="container mb-5">
+    <h2 class="text-center section-title mb-4">Почему выбирают нас</h2>
+    <div class="row text-center">
+        <div class="col-md-4 mb-3">
+            <div class="card card-service h-100 p-3">
+                <h3 class="h4">⏱️ 20 минут</h3>
+                <p class="text-muted mb-0">Среднее время прибытия мастера по Курску</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card card-service h-100 p-3">
+                <h3 class="h4">🛡️ Безопасно</h3>
+                <p class="text-muted mb-0">Адрес и документы шифруются алгоритмом Fernet</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card card-service h-100 p-3">
+                <h3 class="h4">💰 Честная цена</h3>
+                <p class="text-muted mb-0">Оплата по факту, без скрытых наценок</p>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body text-center">
-                <h5 class="card-title">🛡️ Защита от атак</h5>
-                <p class="card-text">Реализована защита от SQL-инъекций (ORM), CSRF и XSS.</p>
+</div>
+
+<!-- Услуги -->
+<div class="container mb-5">
+    <h2 class="text-center section-title mb-4">Наши услуги</h2>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <div class="card card-service h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-accent">🚪 Вскрытие дверных замков</h5>
+                    <p class="card-text mb-0">Квартиры, дома, гаражи — без повреждения двери.</p>
+                </div>
             </div>
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body text-center">
-                <h5 class="card-title">📊 Аудит и аналитика</h5>
-                <p class="card-text">Ведется журнал безопасности и интеграция с Yandex DataLens.</p>
+        <div class="col-md-6 mb-3">
+            <div class="card card-service h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-accent">🚗 Вскрытие авто</h5>
+                    <p class="card-text mb-0">Иномарки и отечественные — без повреждения стёкол.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card card-service h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-accent">🔑 Дубликаты ключей</h5>
+                    <p class="card-text mb-0">Квартирные, домофонные, чипованные автомобильные.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card card-service h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-accent">⚙️ Замена личинок</h5>
+                    <p class="card-text mb-0">Установка новых замков и ремонт механизмов.</p>
+                </div>
             </div>
         </div>
     </div>

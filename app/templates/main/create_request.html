@@ -1,42 +1,44 @@
 {% extends "base.html" %}
 
-{% block title %}Создание заявки - KeySec{% endblock %}
+{% block title %}Вызов мастера - KeySec{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card shadow-sm border-primary">
             <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">📝 Новая заявка на услугу</h5>
+                <h5 class="mb-0">📝 Заявка на вызов мастера</h5>
             </div>
             <div class="card-body">
                 <div class="alert alert-info">
-                    <strong>🔒 Внимание:</strong> Ваш адрес и данные документов будут <u>зашифрованы</u> перед сохранением в базу данных в соответствии с политикой безопасности.
+                    <strong>🔒 Ваша безопасность — наш приоритет:</strong> 
+                    Ваш адрес и данные документов будут <u>зашифрованы</u> перед сохранением в базу данных. 
+                    Мы требуем подтверждение права собственности для соблюдения законодательства и вашей безопасности.
                 </div>
 
                 <form method="POST" action="{{ url_for('main.create_request') }}">
                     {{ form.hidden_tag() }}  <!-- 🔒 Встроенная защита Flask-WTF от CSRF-атак -->
 
                     <div class="mb-3">
-                        {{ form.service_id.label(class="form-label") }}
+                        {{ form.service_id.label(class="form-label fw-bold") }}
                         {{ form.service_id(class="form-select") }}
                     </div>
 
                     <div class="mb-3">
-                        {{ form.address.label(class="form-label") }}
-                        {{ form.address(class="form-control", rows=3, placeholder="г. Курск, ул. Ленина, д. 1, кв. 10") }}
+                        {{ form.address.label(class="form-label fw-bold") }}
+                        {{ form.address(class="form-control", rows=3, placeholder="г. Курск, ул. Ленина, д. 10, кв. 5 (подъезд, этаж, код домофона)") }}
                         {% for error in form.address.errors %}
                             <div class="text-danger small">{{ error }}</div>
                         {% endfor %}
                     </div>
 
                     <div class="mb-3">
-                        {{ form.document_proof.label(class="form-label") }}
-                        {{ form.document_proof(class="form-control", rows=2, placeholder="Серия и номер документа о праве собственности") }}
-                        <div class="form-text">Эти данные будут зашифрованы алгоритмом Fernet.</div>
+                        {{ form.document_proof.label(class="form-label fw-bold") }}
+                        {{ form.document_proof(class="form-control", rows=2, placeholder="Серия и номер паспорта ИЛИ документы на автомобиль/квартиру") }}
+                        <div class="form-text text-muted">Эти данные необходимы для подтверждения права собственности и будут зашифрованы алгоритмом Fernet.</div>
                     </div>
 
-                    {{ form.submit(class="btn btn-primary w-100 btn-lg") }}
+                    {{ form.submit(class="btn btn-primary w-100 btn-lg fw-bold") }}
                 </form>
             </div>
         </div>
