@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Панель мастера - KeySec{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>🔧 Панель мастера</h2>
+    <span class="badge badge-cta">Роль: {{ 'Администратор' if current_user.role == 'admin' else 'Мастер' }}</span>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if requests %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Клиент (ID)</th>
+                        <th>Услуга</th>
+                        <th>Адрес (зашифрован)</th>
+                        <th>Статус</th>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in requests %}
+                    <tr>
+                        <td>#{{ req.id }}</td>
+                        <td>{{ req.user_id }}</td>
+                        <td>{{ req.service_id }}</td>
+                        <td>
+                            <code class="text-muted">{{ req.address[:30] if req.address else '...' }}...</code>
+                        </td>
+                        <td>
+                            {% if req.status == 'new' %}
+                                <span class="badge bg-secondary">Новая</span>
+                            {% elif req.status == 'in_progress' %}
+                                <span class="badge bg-primary">В работе</span>
+                            {% elif req.status == 'completed' %}
+                                <span class="badge bg-success">Выполнена</span>
+                            {% else %}
+                                <span class="badge bg-danger">Отменена</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if req.status == 'new' %}
+                                <form action="{{ url_for('master.start_request', request_id=req.id) }}" method="POST" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                    <button type="submit" class="btn btn-sm btn-primary">🔧 Взять в работу</button>
+                                </form>
+                            {% elif req.status == 'in_progress' %}
+                                <form action="{{ url_for('master.complete_request', request_id=req.id) }}" method="POST" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                    <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Завершить заявку? Данные клиента будут анонимизированы.')">✅ Завершить</button>
+                                </form>
+                            {% else %}
+                                <span class="text-muted small">Нет действий</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <p class="text-muted">У вас нет активных заявок.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

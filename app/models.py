@@ -1,102 +1,142 @@
-import os
-from dotenv import load_dotenv
+from datetime import datetime
 from flask_login import UserMixin
+from flask_bcrypt import check_password_hash as bcrypt_check
 from cryptography.fernet import Fernet
-
+import os
 from app.extensions import db, bcrypt
 
-# Загружаем переменные окружения из файла .env
-load_dotenv()
 
-# Инициализация шифровальщика Fernet
-# Убедитесь, что ENCRYPTION_KEY прописан в вашем .env файле!
-encryption_key = os.getenv('ENCRYPTION_KEY')
-if not encryption_key:
-    raise ValueError("Ошибка: Ключ ENCRYPTION_KEY не найден в файле .env")
-
-fernet = Fernet(encryption_key.encode())
+# Загружаем ключ шифрования из .env
+def get_fernet():
+    key = os.getenv('ENCRYPTION_KEY')
+    if not key:
+        raise ValueError("ENCRYPTION_KEY не найден в .env файле!")
+    return Fernet(key.encode())
 
 
 class User(UserMixin, db.Model):
-    """Модель пользователя (Клиент, Мастер, Администратор)"""
     __tablename__ = 'users'
-    
+
     id = db.Column(db.Integer, primary_key=True)
     role = db.Column(db.String(20), nullable=False, default='client')
     username = db.Column(db.String(50), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
     full_name = db.Column(db.String(100), nullable=False)
-    phone = db.Column(db.Text, nullable=False)  # Шифруется
-    created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+    phone = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    # --- Методы для пароля (Хеширование Bcrypt) ---
+    # ✅ Явно указываем foreign_keys для каждого relationship
+    requests = db.relationship(
+        'Request',
+        foreign_keys='[Request.user_id]',
+        backref='user',
+        lazy=True
+    )
+
+    master_requests = db.relationship(
+        'Request',
+        foreign_keys='[Request.master_id]',
+        backref='master',
+        lazy=True
+    )
+
     def set_password(self, password):
+        """🔐 Хеширование пароля с солью через Bcrypt (Этап 3.1 методички)"""
         self.password_hash = bcrypt.generate_password_hash(password).decode('utf-8')
-        
+
     def check_password(self, password):
+        """Проверка пароля через Bcrypt"""
         return bcrypt.check_password_hash(self.password_hash, password)
 
-    # --- Методы для телефона (Шифрование Fernet) ---
     def set_phone(self, phone_plain):
-        self.phone = fernet.encrypt(phone_plain.encode('utf-8')).decode('utf-8')
-        
+        """Шифрование телефона (Fernet)"""
+        if phone_plain:
+            f = get_fernet()
+            self.phone = f.encrypt(phone_plain.encode()).decode()
+        else:
+            self.phone = None
+
     def get_phone(self):
-        return fernet.decrypt(self.phone.encode('utf-8')).decode('utf-8')
+        """Расшифровка телефона"""
+        if self.phone:
+            f = get_fernet()
+            return f.decrypt(self.phone.encode()).decode()
+        return None
+
+    def __repr__(self):
+        return f'<User {self.username}>'
 
 
 class Service(db.Model):
-    """Справочник услуг"""
     __tablename__ = 'services'
-    
+
     id = db.Column(db.Integer, primary_key=True)
-    title = db.Column(db.String(100), nullable=False)
-    description = db.Column(db.Text)
-    price = db.Column(db.Numeric(10, 2), nullable=False)
+    title = db.Column(db.String(200), nullable=False)
+    price = db.Column(db.Float, nullable=False)
+    description = db.Column(db.Text, nullable=True)
+
+    requests = db.relationship('Request', backref='service', lazy=True)
+
+    def __repr__(self):
+        return f'<Service {self.title}>'
 
 
 class Request(db.Model):
-    """Модель заявки на услугу (Вскрытие замков / Изготовление ключей)"""
     __tablename__ = 'requests'
-    
+
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     master_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
     service_id = db.Column(db.Integer, db.ForeignKey('services.id'), nullable=False)
-    
-    address = db.Column(db.Text, nullable=False)          # Шифруется
-    document_proof = db.Column(db.Text, nullable=True)    # Шифруется
-    
-    status = db.Column(db.String(30), default='new')
-    created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+    status = db.Column(db.String(20), default='new')
+    address = db.Column(db.Text, nullable=True)
+    document_proof = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
     completed_at = db.Column(db.DateTime, nullable=True)
 
-    # --- Методы для конфиденциальных данных ---
     def set_secure_data(self, address_plain, doc_plain=None):
-        """Шифрует адрес и документ перед сохранением в БД"""
-        self.address = fernet.encrypt(address_plain.encode('utf-8')).decode('utf-8')
+        """Шифрование адреса и документов (Fernet)"""
+        f = get_fernet()
+        if address_plain:
+            self.address = f.encrypt(address_plain.encode()).decode()
         if doc_plain:
-            self.document_proof = fernet.encrypt(doc_plain.encode('utf-8')).decode('utf-8')
+            self.document_proof = f.encrypt(doc_plain.encode()).decode()
 
-    def get_secure_data(self):
-        """Дешифрует данные при чтении из БД"""
-        return {
-            'address': fernet.decrypt(self.address.encode('utf-8')).decode('utf-8'),
-            'document_proof': fernet.decrypt(self.document_proof.encode('utf-8')).decode('utf-8') if self.document_proof else None
-        }
+    def get_address(self):
+        if self.address:
+            f = get_fernet()
+            return f.decrypt(self.address.encode()).decode()
+        return None
+
+    def get_document(self):
+        if self.document_proof:
+            f = get_fernet()
+            return f.decrypt(self.document_proof.encode()).decode()
+        return None
 
     def anonymize(self):
-        """Механизм 'Забвения': анонимизирует данные после выполнения заявки"""
-        # ИСПРАВЛЕНИЕ: используем .encode('utf-8') вместо префикса b""
-        self.address = fernet.encrypt("[АДРЕС УДАЛЕН ПО ИСТЕЧЕНИИ СРОКА]".encode('utf-8')).decode('utf-8')
+        """Механизм «Забвения»: замена ПДн на анонимную строку"""
+        f = get_fernet()
+        self.address = f.encrypt("[АДРЕС УДАЛЕН ПО ИСТЕЧЕНИИ СРОКА]".encode()).decode()
+        self.document_proof = f.encrypt("[ДОКУМЕНТ УДАЛЕН]".encode()).decode()
+
+    def hard_delete(self):
+        """Полное удаление ПДн (NULL)"""
+        self.address = None
         self.document_proof = None
+
+    def __repr__(self):
+        return f'<Request {self.id}>'
 
 
 class SecurityLog(db.Model):
-    """Журнал аудита безопасности"""
     __tablename__ = 'security_logs'
-    
+
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    user_id = db.Column(db.Integer, nullable=True)
     action = db.Column(db.String(100), nullable=False)
-    ip_address = db.Column(db.String(45), nullable=False)
-    timestamp = db.Column(db.DateTime, default=db.func.current_timestamp())
+    ip_address = db.Column(db.String(45), nullable=True)
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def __repr__(self):
+        return f'<SecurityLog {self.action} at {self.timestamp}>'

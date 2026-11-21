@@ -8,6 +8,5 @@ login_manager = LoginManager()
 bcrypt = Bcrypt()
 csrf = CSRFProtect()
 
-# Настройка страницы входа для Flask-Login
 login_manager.login_view = 'auth.login'
-login_manager.login_message_category = 'info'
+login_manager.login_message_category = 'warning'
