@@ -15,10 +15,9 @@ def create_app():
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['WTF_CSRF_ENABLED'] = True
 
-    # 🔒 Безопасные cookies (Этап 3.3 методички)
+    # Безопасные cookies
     app.config['SESSION_COOKIE_HTTPONLY'] = True
     app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
-    # Secure=True только в production (HTTPS). В dev (http://localhost) отключаем.
     app.config['SESSION_COOKIE_SECURE'] = os.getenv('FLASK_ENV') == 'production'
 
     # === ИНИЦИАЛИЗАЦИЯ РАСШИРЕНИЙ ===
@@ -44,8 +43,11 @@ def create_app():
     from app.routes.admin import admin_bp
     app.register_blueprint(admin_bp)
 
-    from app.routes.master import master_bp  # 🔧 Роуты мастера
+    from app.routes.master import master_bp
     app.register_blueprint(master_bp)
+
+    from app.routes.client import client_bp  # НОВОЕ: личный кабинет клиента
+    app.register_blueprint(client_bp)
     # ===============================
 
     return app

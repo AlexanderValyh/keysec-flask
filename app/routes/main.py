@@ -36,7 +36,7 @@ def create_request():
             status='new'
         )
         
-        # 🔒 ШИФРОВАНИЕ "НА ЛЕТУ"
+        # ШИФРОВАНИЕ "НА ЛЕТУ"
         new_request.set_secure_data(
             address_plain=form.address.data,
             doc_plain=form.document_proof.data if form.document_proof.data else None

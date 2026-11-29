@@ -3,7 +3,7 @@ from flask_login import login_user, logout_user, login_required, current_user
 
 from app.extensions import db
 from app.models import User, SecurityLog
-from app.forms import RegisterForm, LoginForm
+from app.forms import RegisterForm, LoginForm  # без validate_phone_format
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -14,6 +14,10 @@ def register():
         return redirect(url_for('main.index'))
 
     form = RegisterForm()
+    
+    
+   
+    
     if form.validate_on_submit():
         # Проверка уникальности логина
         if User.query.filter_by(username=form.username.data).first():
@@ -25,8 +29,8 @@ def register():
             username=form.username.data,
             full_name=form.full_name.data
         )
-        user.set_password(form.password.data)   # 🔐 Bcrypt-хеширование
-        user.set_phone(form.phone.data)         # 🔒 Fernet-шифрование телефона
+        user.set_password(form.password.data)
+        user.set_phone(form.phone.data)
 
         db.session.add(user)
         db.session.commit()
@@ -51,7 +55,7 @@ def login():
             flash(f'Добро пожаловать, {user.full_name}!', 'success')
             return redirect(request.args.get('next') or url_for('main.index'))
         else:
-            # 🛡️ Логируем неудачную попытку входа (журнал ИБ)
+            # Логируем неудачную попытку входа
             log = SecurityLog(
                 user_id=user.id if user else None,
                 action='failed_login',

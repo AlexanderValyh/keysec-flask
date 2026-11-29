@@ -10,41 +10,48 @@
 
 <div class="card shadow-sm">
     <div class="card-body">
+        {% if requests_data %}
         <div class="table-responsive">
             <table class="table table-hover align-middle">
                 <thead class="table-dark">
                     <tr>
                         <th>ID</th>
-                        <th>Клиент (ID)</th>
+                        <th>Клиент</th>
+                        <th>Телефон</th>
                         <th>Услуга</th>
-                        <th>Адрес (в БД)</th>
+                        <th>Адрес</th>
                         <th>Статус</th>
                         <th>Действие</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for req in requests %}
+                    {% for item in requests_data %}
                     <tr>
-                        <td>#{{ req.id }}</td>
-                        <td>{{ req.user_id }}</td>
-                        <td>{{ req.service_id }}</td>
+                        <td>#{{ item.request.id }}</td>
+                        <td>{{ item.client_name }}</td>
+                        <td>{{ item.client_phone }}</td>
+                        <td>{{ item.service_title }}</td>
                         <td>
-                            <code class="text-muted">{{ req.address[:30] if req.address else '[NULL]' }}...</code>
+                            {% if item.request.address %}
+                                <small>{{ item.address[:60] }}{% if item.address|length > 60 %}...{% endif %}</small>
+                            {% else %}
+                                <span class="text-muted">[NULL - удалено]</span>
+                            {% endif %}
                         </td>
                         <td>
-                            {% if req.status == 'new' %}
+                            {% if item.request.status == 'new' %}
                                 <span class="badge bg-secondary">Новая</span>
-                            {% elif req.status == 'in_progress' %}
+                            {% elif item.request.status == 'in_progress' %}
                                 <span class="badge bg-primary">В работе</span>
-                            {% elif req.status == 'completed' %}
+                            {% elif item.request.status == 'completed' %}
                                 <span class="badge bg-success">Выполнена (Анонимизирована)</span>
                             {% else %}
                                 <span class="badge bg-danger">Отменена</span>
                             {% endif %}
                         </td>
                         <td>
-                            {% if req.status != 'completed' and req.status != 'cancelled' %}
-                                <form action="{{ url_for('admin.complete_request', request_id=req.id) }}" method="POST" style="display:inline;">
+                            {% if item.request.status != 'completed' and item.request.status != 'cancelled' %}
+                                <form action="{{ url_for('admin.complete_request', request_id=item.request.id) }}" method="POST" style="display:inline;">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                                     <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Завершить заявку? Адрес и документы клиента будут БЕЗОЗВРАТНО анонимизированы.')">
                                         ✅ Завершить
@@ -52,8 +59,8 @@
                                 </form>
                             {% endif %}
 
-                            {% if req.address and req.status == 'completed' %}
-                                <form action="{{ url_for('admin.hard_delete_request', request_id=req.id) }}" method="POST" style="display:inline; margin-left: 5px;">
+                            {% if item.request.address and item.request.status == 'completed' %}
+                                <form action="{{ url_for('admin.hard_delete_request', request_id=item.request.id) }}" method="POST" style="display:inline; margin-left: 5px;">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                                     <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('ПОЛНОСТЬЮ удалить адрес и документы из БД? Это действие необратимо.')">
                                         🗑️ Удалить ПДн
@@ -62,14 +69,15 @@
                             {% endif %}
                         </td>
                     </tr>
-                    {% else %}
-                    <tr>
-                        <td colspan="6" class="text-center">Заявок пока нет</td>
-                    </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
+        {% else %}
+        <div class="text-center py-4">
+            <p class="text-muted">Заявок пока нет</p>
+        </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

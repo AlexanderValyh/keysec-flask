@@ -1,6 +1,5 @@
 from datetime import datetime
 from flask_login import UserMixin
-from flask_bcrypt import check_password_hash as bcrypt_check
 from cryptography.fernet import Fernet
 import os
 from app.extensions import db, bcrypt
@@ -26,6 +25,7 @@ class User(UserMixin, db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     # ✅ Явно указываем foreign_keys для каждого relationship
+    # Клиентские заявки (user_id)
     requests = db.relationship(
         'Request',
         foreign_keys='[Request.user_id]',
@@ -33,6 +33,7 @@ class User(UserMixin, db.Model):
         lazy=True
     )
 
+    # Мастерские заявки (master_id)
     master_requests = db.relationship(
         'Request',
         foreign_keys='[Request.master_id]',
@@ -115,13 +116,21 @@ class Request(db.Model):
         return None
 
     def anonymize(self):
-        """Механизм «Забвения»: замена ПДн на анонимную строку"""
+        """Механизм «Забвения»: замена ПДн на анонимную зашифрованную строку"""
         f = get_fernet()
         self.address = f.encrypt("[АДРЕС УДАЛЕН ПО ИСТЕЧЕНИИ СРОКА]".encode()).decode()
         self.document_proof = f.encrypt("[ДОКУМЕНТ УДАЛЕН]".encode()).decode()
 
     def hard_delete(self):
-        """Полное удаление ПДн (NULL)"""
+        """Полное удаление ПДн (NULL в БД)
+        
+        ВАЖНО: Для работы этого метода необходимо снять ограничение NOT NULL 
+        с полей address и document_proof в таблице requests.
+        
+        Выполнить в pgAdmin:
+        ALTER TABLE requests ALTER COLUMN address DROP NOT NULL;
+        ALTER TABLE requests ALTER COLUMN document_proof DROP NOT NULL;
+        """
         self.address = None
         self.document_proof = None
 

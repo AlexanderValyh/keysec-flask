@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, flash
 from flask_login import login_required, current_user
 from app.extensions import db
-from app.models import Request, User
+from app.models import Request, User, Service
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -21,9 +21,25 @@ def admin_required(f):
 @login_required
 @admin_required
 def dashboard():
-    """Панель администратора: все заявки"""
+    """Панель администратора: все заявки с расшифрованными данными"""
     requests = Request.query.order_by(Request.created_at.desc()).all()
-    return render_template('admin/dashboard.html', requests=requests)
+    
+    # Подготавливаем данные с расшифрованными адресами и именами клиентов
+    requests_data = []
+    for req in requests:
+        client = User.query.get(req.user_id)
+        service = Service.query.get(req.service_id)
+        
+        requests_data.append({
+            'request': req,
+            'client_name': client.full_name if client else 'Неизвестно',
+            'client_phone': client.get_phone() if client else 'Неизвестно',
+            'service_title': service.title if service else 'Неизвестно',
+            'address': req.get_address() if req.address else '[Адрес не указан]',
+            'document': req.get_document() if req.document_proof else '[Документ не указан]'
+        })
+    
+    return render_template('admin/dashboard.html', requests_data=requests_data)
 
 
 @admin_bp.route('/request/<int:request_id>/complete', methods=['POST'])

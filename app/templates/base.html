@@ -21,19 +21,31 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
-                    <li class="nav-item"><a class="nav-link" href="/">Главная</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('main.services') }}">Услуги</a></li>
+                    <!-- Гость, Клиент, Мастер видят Главную и Услуги -->
+                    {% if not current_user.is_authenticated or current_user.role in ['client', 'master'] %}
+                        <li class="nav-item"><a class="nav-link" href="/">Главная</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('main.services') }}">Услуги</a></li>
+                    {% endif %}
 
                     {% if current_user.is_authenticated %}
-                        {% if current_user.role == 'admin' %}
+                        <!-- Клиент: личный кабинет -->
+                        {% if current_user.role == 'client' %}
                             <li class="nav-item">
-                                <a class="nav-link text-accent fw-bold" href="{{ url_for('admin.dashboard') }}">🛡️ Админ-панель</a>
+                                <a class="nav-link text-accent" href="{{ url_for('client.cabinet') }}">👤 Личный кабинет</a>
                             </li>
                         {% endif %}
 
-                        {% if current_user.role in ['master', 'admin'] %}
+                        <!-- Мастер: панель мастера -->
+                        {% if current_user.role == 'master' %}
                             <li class="nav-item">
                                 <a class="nav-link text-accent" href="{{ url_for('master.dashboard') }}">🔧 Панель мастера</a>
+                            </li>
+                        {% endif %}
+
+                        <!-- Админ: только админ-панель (без Главной и Услуг) -->
+                        {% if current_user.role == 'admin' %}
+                            <li class="nav-item">
+                                <a class="nav-link text-accent fw-bold" href="{{ url_for('admin.dashboard') }}">🛡️ Админ-панель</a>
                             </li>
                         {% endif %}
 
@@ -42,6 +54,7 @@
                         </li>
                         <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.logout') }}">Выйти</a></li>
                     {% else %}
+                        <!-- Гость: Вход и Регистрация -->
                         <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Вход</a></li>
                         <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">Регистрация</a></li>
                     {% endif %}
