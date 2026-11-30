@@ -52,10 +52,10 @@
                             {% endif %}
                         </td>
                         <td>
-                            {% if item.request.master_id %}
-                                <small>{{ item.address[:50] }}...</small>
+                            {% if item.address %}
+                                <small>{{ item.address[:50] }}{% if item.address|length > 50 %}...{% endif %}</small>
                             {% else %}
-                                <span class="text-muted">Будет показан после назначения мастера</span>
+                                <span class="text-muted">[Адрес удалён]</span>
                             {% endif %}
                         </td>
                         <td>{{ item.request.created_at.strftime('%d.%m.%Y %H:%M') }}</td>

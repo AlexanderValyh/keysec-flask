@@ -24,7 +24,6 @@ def dashboard():
     """Панель администратора: все заявки с расшифрованными данными"""
     requests = Request.query.order_by(Request.created_at.desc()).all()
     
-    # Подготавливаем данные с расшифрованными адресами и именами клиентов
     requests_data = []
     for req in requests:
         client = User.query.get(req.user_id)
@@ -40,6 +39,72 @@ def dashboard():
         })
     
     return render_template('admin/dashboard.html', requests_data=requests_data)
+
+
+@admin_bp.route('/users')
+@login_required
+@admin_required
+def users():
+    """Панель управления пользователями"""
+    # Получаем всех пользователей кроме админов
+    users = User.query.filter(User.role != 'admin').order_by(User.created_at.desc()).all()
+    
+    users_data = []
+    for user in users:
+        users_data.append({
+            'user': user,
+            'role_text': 'Мастер' if user.role == 'master' else 'Клиент',
+            'phone': user.get_phone() if user.phone else 'Не указан',
+            'requests_count': Request.query.filter_by(user_id=user.id).count()
+        })
+    
+    return render_template('admin/users.html', users_data=users_data)
+
+
+@admin_bp.route('/user/<int:user_id>/delete', methods=['POST'])
+@login_required
+@admin_required
+def delete_user(user_id):
+    """Удаление пользователя"""
+    user = User.query.get_or_404(user_id)
+    
+    if user.role == 'admin':
+        flash('Нельзя удалить администратора.', 'danger')
+        return redirect(url_for('admin.users'))
+    
+    # Запоминаем имя для сообщения
+    user_name = user.full_name
+    
+    # Удаляем все заявки пользователя
+    Request.query.filter_by(user_id=user.id).delete()
+    
+    # Удаляем пользователя
+    db.session.delete(user)
+    db.session.commit()
+    
+    flash(f'Пользователь {user_name} и все его заявки удалены.', 'success')
+    return redirect(url_for('admin.users'))
+
+
+@admin_bp.route('/user/<int:user_id>/reset-password', methods=['POST'])
+@login_required
+@admin_required
+def reset_password(user_id):
+    """Сброс пароля пользователя с установкой временного пароля"""
+    user = User.query.get_or_404(user_id)
+    
+    if user.role == 'admin':
+        flash('Нельзя сбросить пароль администратора.', 'danger')
+        return redirect(url_for('admin.users'))
+    
+    # Устанавливаем временный пароль
+    TEMP_PASSWORD = 'Temp12345'
+    user.set_password(TEMP_PASSWORD)
+    user.password_reset_required = True
+    db.session.commit()
+    
+    flash(f'Пароль пользователя {user.full_name} сброшен. Временный пароль: {TEMP_PASSWORD}', 'success')
+    return redirect(url_for('admin.users'))
 
 
 @admin_bp.route('/request/<int:request_id>/complete', methods=['POST'])

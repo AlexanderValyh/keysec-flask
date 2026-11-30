@@ -23,7 +23,7 @@ class User(UserMixin, db.Model):
     full_name = db.Column(db.String(100), nullable=False)
     phone = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-
+    password_reset_required = db.Column(db.Boolean, default=False)  # 🔑 НОВОЕ ПОЛЕ
     # ✅ Явно указываем foreign_keys для каждого relationship
     # Клиентские заявки (user_id)
     requests = db.relationship(
