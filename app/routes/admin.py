@@ -1,7 +1,7 @@
-from flask import Blueprint, render_template, redirect, url_for, flash
+from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
 from app.extensions import db
-from app.models import Request, User, Service
+from app.models import Request, User, Service, SecurityLog
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -46,11 +46,10 @@ def dashboard():
 @admin_required
 def users():
     """Панель управления пользователями"""
-    # Получаем всех пользователей кроме админов
-    users = User.query.filter(User.role != 'admin').order_by(User.created_at.desc()).all()
+    users_list = User.query.filter(User.role != 'admin').order_by(User.created_at.desc()).all()
     
     users_data = []
-    for user in users:
+    for user in users_list:
         users_data.append({
             'user': user,
             'role_text': 'Мастер' if user.role == 'master' else 'Клиент',
@@ -72,7 +71,6 @@ def delete_user(user_id):
         flash('Нельзя удалить администратора.', 'danger')
         return redirect(url_for('admin.users'))
     
-    # Запоминаем имя для сообщения
     user_name = user.full_name
     
     # Удаляем все заявки пользователя
@@ -103,7 +101,16 @@ def reset_password(user_id):
     user.password_reset_required = True
     db.session.commit()
     
-    flash(f'Пароль пользователя {user.full_name} сброшен. Временный пароль: {TEMP_PASSWORD}', 'success')
+    # Логируем действие администратора в журнал безопасности
+    log = SecurityLog(
+        user_id=user.id,
+        action=f'password_reset_by_admin_{current_user.id}',
+        ip_address=request.remote_addr
+    )
+    db.session.add(log)
+    db.session.commit()
+    
+    flash(f'Пароль пользователя {user.full_name} сброшен. Временный пароль: {TEMP_PASSWORD}. Сообщите пользователю логин и временный пароль.', 'success')
     return redirect(url_for('admin.users'))
 
 
@@ -116,7 +123,7 @@ def complete_request(request_id):
 
     if req.status != 'completed':
         req.status = 'completed'
-        req.anonymize()  # 🔒 Механизм «Забвения»
+        req.anonymize()
         db.session.commit()
         flash(f'Заявка #{req.id} завершена. Конфиденциальные данные анонимизированы.', 'success')
     else:

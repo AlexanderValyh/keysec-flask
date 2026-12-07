@@ -51,13 +51,48 @@
                             {% endif %}
                         </td>
                         <td>
-                            <form action="{{ url_for('admin.reset_password', user_id=item.user.id) }}" method="POST" style="display:inline;">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                                <button type="submit" class="btn btn-sm btn-warning" onclick="return confirm('Сбросить пароль для {{ item.user.full_name }}? Будет установлен временный пароль Temp12345.')">
-                                    🔑 Сбросить пароль
-                                </button>
-                            </form>
+                            <!-- Кнопка сброса пароля -->
+                            <button type="button" class="btn btn-sm btn-warning" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#resetModal{{ item.user.id }}">
+                                🔑 Сбросить пароль
+                            </button>
                             
+                            <!-- Модальное окно с информацией для пользователя -->
+                            <div class="modal fade" id="resetModal{{ item.user.id }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-warning">
+                                            <h5 class="modal-title">🔑 Сброс пароля</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="alert alert-info">
+                                                <strong>Информация для пользователя:</strong>
+                                                <ul class="mb-0 mt-2">
+                                                    <li><strong>Логин:</strong> <code id="login{{ item.user.id }}">{{ item.user.username }}</code></li>
+                                                    <li><strong>Временный пароль:</strong> <code id="password{{ item.user.id }}">Temp12345</code></li>
+                                                </ul>
+                                            </div>
+                                            <p class="text-muted small">
+                                                Сообщите эти данные пользователю {{ item.user.full_name }} по телефону или в мессенджере.
+                                                После первого входа система потребует сменить пароль.
+                                            </p>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                                            <form action="{{ url_for('admin.reset_password', user_id=item.user.id) }}" method="POST" style="display:inline;">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                                <button type="submit" class="btn btn-warning">
+                                                    ✅ Подтвердить сброс
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Кнопка удаления -->
                             <form action="{{ url_for('admin.delete_user', user_id=item.user.id) }}" method="POST" style="display:inline; margin-left: 5px;">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                                 <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('УДАЛИТЬ пользователя {{ item.user.full_name }} и все его заявки? Это действие необратимо!')">
