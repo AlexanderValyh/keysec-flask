@@ -1,8 +1,46 @@
-venv/
-.env
+# ===== Python =====
 __pycache__/
-*.pyc
-.idea/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# ===== Виртуальное окружение =====
+venv/
+env/
+ENV/
+.venv/
+
+# ===== СЕКРЕТЫ  =====
+.env
+.env.local
+.env.production
+
+# ===== Артефакты тестирования =====
+cookies.txt
+*.postman_collection.json.bak
+
+# ===== Временные файлы =====
+datalens_dataset.csv
+*.log
+*.tmp
+~$*
+
+# ===== IDE =====
 .vscode/
-instance/
+.idea/
+*.swp
+*.swo
+*~
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== SQLite =====
 *.db
+*.sqlite
+*.sqlite3

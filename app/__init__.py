@@ -46,7 +46,7 @@ def create_app():
     from app.routes.master import master_bp
     app.register_blueprint(master_bp)
 
-    from app.routes.client import client_bp  # НОВОЕ: личный кабинет клиента
+    from app.routes.client import client_bp  #  личный кабинет клиента
     app.register_blueprint(client_bp)
     # ===============================
 
