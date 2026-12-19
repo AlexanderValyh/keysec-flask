@@ -1,4 +1,4 @@
-# ===== Python =====
+﻿# ===== Python =====
 __pycache__/
 *.py[cod]
 *$py.class
@@ -44,3 +44,6 @@ Thumbs.db
 *.db
 *.sqlite
 *.sqlite3
+.postman/
+postman/
+db/
